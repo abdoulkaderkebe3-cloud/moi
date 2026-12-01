@@ -19,7 +19,7 @@ const translations = {
     },
     // Hero
     hero: {
-      role: "Développeur Full Stack · des sites qui font venir vos clients",
+      role: "Développeur Full Stack",
     },
     ouverture: { passer: "Passer" },
     // About
@@ -145,16 +145,6 @@ const translations = {
           text: "J'orchestre des agents IA et je garde le contrôle de ce qui part en ligne. Méthode qui m'a valu la 2e place au Vibeathon 2026.",
         },
       },
-      // Étapes d'un projet, sous les cartes (Processus.jsx).
-      process: {
-        title: "Comment on travaille",
-        steps: [
-          { title: "On s'écoute.", text: "Un appel pour comprendre votre activité, vos clients et votre budget." },
-          { title: "Je dessine.", text: "Une maquette pensée pour le téléphone, que vous validez avant la première ligne de code." },
-          { title: "Je développe et je teste.", text: "Sur de vrais téléphones, pas seulement sur mon écran." },
-          { title: "Mise en ligne et suivi.", text: "Le site est à vous, et je reste disponible pour corriger et faire évoluer." },
-        ],
-      },
     },
     // Contact
     contact: {
@@ -185,7 +175,7 @@ const translations = {
     },
     // Hero
     hero: {
-      role: "Full Stack Developer · websites that bring you customers",
+      role: "Full Stack Developer",
     },
     ouverture: { passer: "Skip" },
     // About
@@ -307,15 +297,6 @@ const translations = {
           title: "Ship faster, without losing control",
           text: "I orchestrate AI agents and keep control of what goes live. The method that earned me 2nd place at Vibeathon 2026.",
         },
-      },
-      process: {
-        title: "How we work together",
-        steps: [
-          { title: "We talk.", text: "A call to understand your business, your customers and your budget." },
-          { title: "I design.", text: "A phone-first mockup you approve before the first line of code." },
-          { title: "I build and test.", text: "On real phones, not just on my screen." },
-          { title: "Launch and follow-up.", text: "The site is yours, and I stay available to fix and improve it." },
-        ],
       },
     },
     // Contact
