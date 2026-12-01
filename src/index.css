@@ -356,3 +356,11 @@ body {
   min-height: 100%;
   width: 100%;
 }
+
+/* Ciel de l'ouverture 3D (Ouverture3D.jsx). Le dégradé sert tant que
+   l'image n'est pas arrivée ; un léger recul donne l'impression de dériver. */
+.ouverture-ciel {
+  background: url("/intro/ciel.webp") center / cover no-repeat, linear-gradient(#b9cfe8, #e8eef6 65%, #f3e8ee);
+  animation: ouverture-ciel 14s ease-out both;
+}
+@keyframes ouverture-ciel { from { scale: 1.08; } }

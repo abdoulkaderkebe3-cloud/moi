@@ -21,6 +21,7 @@ const translations = {
     hero: {
       role: "Développeur Full Stack · des sites qui font venir vos clients",
     },
+    ouverture: { passer: "Passer" },
     // About
     about: {
       title: "À propos",
@@ -186,6 +187,7 @@ const translations = {
     hero: {
       role: "Full Stack Developer · websites that bring you customers",
     },
+    ouverture: { passer: "Skip" },
     // About
     about: {
       title: "About",

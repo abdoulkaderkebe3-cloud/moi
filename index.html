@@ -161,14 +161,52 @@
       @keyframes intro-effort { to { transform: translate(-2px, 3px); } }
       @keyframes intro-sortie { to { transform: translateY(-100%); } }
       @keyframes intro-sortie-rapide { to { transform: translateY(-100%); } }
+
+      /* ── Ouverture 3D (Ouverture3D.jsx) ─────────────────────────────────
+         Jouée avant le rideau : écran de chargement peint ici à la première
+         image, puis la scène des mains dans le ciel. Pendant ce temps, le
+         rideau attend, caché et figé (ses animations, délais compris,
+         n'avancent pas tant qu'elles sont en pause). */
+      #ouverture { display: none; }
+      .ouverture-3d #ouverture {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        background: linear-gradient(#b9cfe8, #e8eef6 65%, #f3e8ee);
+        transition: opacity 600ms ease-out;
+      }
+      #ouverture.ouverture-prete { opacity: 0; pointer-events: none; }
+      #ouverture-pct {
+        position: absolute;
+        right: 5vw;
+        bottom: 4vh;
+        margin: 0;
+        color: #1b2433;
+        font: 700 clamp(3rem, 12vw, 6rem)/1 ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: -0.05em;
+        font-variant-numeric: tabular-nums;
+      }
+      /* Pas de bande réservée à la barre de défilement pendant la scène : un
+         élément fixe ne peut pas la couvrir. Elle revient quand le rideau
+         (noir, plein écran) part, donc le décalage ne se voit pas. */
+      .ouverture-3d { scrollbar-gutter: auto; }
+      .ouverture-3d #intro { visibility: hidden; }
+      .ouverture-3d #intro, .ouverture-3d #intro * { animation-play-state: paused; }
     </style>
     <script>
       // Avant la première peinture : décide si l'intro se joue. Elle rejoue à
       // chaque chargement, choix de Kader, sauf si moins d'animations est demandé.
+      // La scène 3D passe avant le rideau quand le navigateur a WebGL2 et que
+      // la connexion suit ; sinon, le rideau seul, comme avant.
       (function () {
         var html = document.documentElement;
         var reduit = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         html.classList.add(reduit ? "sans-intro" : "intro-joue");
+        if (reduit) return;
+        var c = navigator.connection || {};
+        var lent = c.saveData || /(^|-)2g$/.test(c.effectiveType || "");
+        if (window.WebGL2RenderingContext && !lent) html.classList.add("ouverture-3d");
       })();
     </script>
 
@@ -296,23 +334,32 @@
         </div>
       </div>
     </div>
+    <!-- Écran de chargement de l'ouverture 3D. Le compteur avance seul jusqu'à
+         40 pendant que le code arrive, puis Ouverture3D.jsx le pilote avec la
+         vraie progression des modèles. -->
+    <div id="ouverture" aria-hidden="true"><p id="ouverture-pct">000</p></div>
     <script>
-      // Clic, toucher, touche ou molette : l'intro remonte tout de suite. Elle
-      // se retire du DOM à la fin de sa sortie, et un minuteur de secours la
-      // retire quoi qu'il arrive, pour ne jamais laisser la page verrouillée.
+      // Clic, toucher, touche ou molette : l'intro remonte tout de suite (ou,
+      // pendant la scène 3D, tout est passé d'un coup). Elle se retire du DOM
+      // à la fin de sa sortie, et des minuteurs de secours la retirent quoi
+      // qu'il arrive, pour ne jamais laisser la page verrouillée.
       (function () {
         var intro = document.getElementById("intro");
+        var ouverture = document.getElementById("ouverture");
         var html = document.documentElement;
         if (!intro || !html.classList.contains("intro-joue")) {
           if (intro) intro.remove();
+          if (ouverture) ouverture.remove();
           return;
         }
         var fini = false;
+        var lance = false;
         function terminer() {
           if (fini) return;
           fini = true;
           intro.remove();
-          html.classList.remove("intro-joue");
+          if (ouverture) ouverture.remove();
+          html.classList.remove("intro-joue", "ouverture-3d");
           // Le hero attend ce signal pour jouer son entrée : jouée sous le
           // rideau, elle était perdue.
           window.dispatchEvent(new Event("intro-fin"));
@@ -320,14 +367,39 @@
             window.removeEventListener(type, passer);
           });
         }
-        function passer() { intro.classList.add("intro-passee"); }
+        function passer() {
+          if (lance) intro.classList.add("intro-passee");
+          else terminer();
+        }
+        window.__passerIntro = passer;
+        // Appelé par Ouverture3D.jsx à la fin de la scène, ou en secours.
+        window.__lancerRideau = function () {
+          if (lance || fini) return;
+          lance = true;
+          html.classList.remove("ouverture-3d");
+          if (ouverture) ouverture.remove();
+          setTimeout(terminer, 3600);
+        };
         intro.addEventListener("animationend", function (e) {
           if (e.target === intro) terminer();
         });
         ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (type) {
           window.addEventListener(type, passer, { passive: true, once: true });
         });
-        setTimeout(terminer, 3600);
+        if (!html.classList.contains("ouverture-3d")) {
+          window.__lancerRideau();
+          return;
+        }
+        // Secours : si la scène ne démarre jamais (code bloqué, réseau mort),
+        // le rideau part quand même.
+        setTimeout(window.__lancerRideau, 25000);
+        var pct = document.getElementById("ouverture-pct");
+        var v = 0;
+        var tic = setInterval(function () {
+          if (window.__pctReel || !html.classList.contains("ouverture-3d")) return clearInterval(tic);
+          v += (40 - v) * 0.06;
+          pct.textContent = String(Math.round(v)).padStart(3, "0");
+        }, 100);
       })();
     </script>
     <!-- Squelette du hero, peint avant que React démarre. C'est lui qui porte

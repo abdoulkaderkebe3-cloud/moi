@@ -17,6 +17,10 @@ import SectionTransition from "./components/SectionTransition";
 const NewContact = lazy(() => import("./components/NewContact"));
 const Certifications = lazy(() => import("./components/Certifications"));
 const Services = lazy(() => import("./components/Services"));
+// La scène 3D d'ouverture : demandée seulement si index.html l'a retenue
+// (WebGL2, connexion correcte, mouvement autorisé).
+const Ouverture3D = lazy(() => import("./components/Ouverture3D"));
+const AVEC_OUVERTURE = document.documentElement.classList.contains("ouverture-3d");
 
 // L'écran de chargement a été retiré : il masquait la page au moins 500 ms
 // après un écran noir d'environ 1,5 s, et repoussait donc le LCP à 2,4 s.
@@ -30,6 +34,7 @@ function App() {
           système, en gardant les fondus. GSAP et WebGL le gèrent déjà de leur
           côté. */}
       <MotionConfig reducedMotion="user">
+      {AVEC_OUVERTURE && <Suspense fallback={null}><Ouverture3D /></Suspense>}
       <ScrollProgress />
       <Navbar />
       <RetourEnHaut />
