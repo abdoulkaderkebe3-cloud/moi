@@ -40,6 +40,9 @@ const REBORD_SAUT = 0.3;
 // Hanches au repos : 1,043 m chez Mixamo, 0,984 m chez l'avatar Avaturn.
 const ECHELLE_HANCHES = 0.984 / 1.043;
 const TAILLE_AVATAR = 1.75;
+// Scène de nuit : bronze sous la lune, lueur de l'écran sur Kader.
+const TEINTE_LUNE = "#8d98b5";
+const LUEUR_ECRAN = 2.5;
 
 // Mise en page selon l'écran, en unités du monde (largeur et hauteur visibles
 // au plan z = 0). Les mains sont placées par le bout de leur index. Au repos,
@@ -130,7 +133,8 @@ function Main({ cote, etat, texture }) {
   return (
     <mesh ref={ref}>
       <planeGeometry />
-      <meshBasicMaterial map={texture} transparent toneMapped={false} depthWrite={false} />
+      {/* Images éclairées en plein jour : la teinte les passe sous la lune. */}
+      <meshBasicMaterial map={texture} color={TEINTE_LUNE} transparent toneMapped={false} depthWrite={false} />
     </mesh>
   );
 }
@@ -160,6 +164,7 @@ function Portable() {
 function Kader({ etat, gauche, onPret, onFin }) {
   const groupe = useRef();
   const portable = useRef();
+  const lueur = useRef();
   const { viewport } = useThree();
   const { scene } = useGLTF(FICHIERS.avatar);
   const saut = useGLTF(FICHIERS.saut);
@@ -232,6 +237,9 @@ function Kader({ etat, gauche, onPret, onFin }) {
     k.rotation.y = lerp(-1.2, 0.35, e.assis);
     portable.current.visible = e.portable > 0;
     portable.current.scale.setScalar(Math.max(0.0001, e.portable));
+    // Toujours présente, éteinte avant l'ordinateur : ajouter une lumière en
+    // cours de route ferait recompiler les matériaux, donc un à-coup.
+    lueur.current.intensity = LUEUR_ECRAN * e.portable;
   });
 
   return (
@@ -244,6 +252,10 @@ function Kader({ etat, gauche, onPret, onFin }) {
       <group ref={portable} position={[-0.03, 0.67, 0.58]} rotation={[0.04, 0, 0]}>
         <Portable />
       </group>
+      {/* Lueur de l'écran sur le visage et les mains. Sans atténuation
+          (decay 0) : sinon les mains, collées à l'écran, sont brûlées
+          bien avant que le visage reçoive quoi que ce soit. */}
+      <pointLight ref={lueur} position={[-0.03, 0.8, 0.66]} intensity={0} decay={0} distance={1.5} color="#b8d0ff" />
     </group>
   );
 }
@@ -255,8 +267,9 @@ function Scene({ onPret, onFin }) {
   );
   return (
     <>
-      <hemisphereLight args={["#dbe9ff", "#b8a88f", 1.3]} />
-      <directionalLight position={[5, 6, 4]} intensity={2.2} color="#ffe6c4" />
+      {/* Clair de lune, venu d'en haut à gauche comme la lune du ciel. */}
+      <hemisphereLight args={["#8fa3cc", "#1a1d2a", 0.9]} />
+      <directionalLight position={[-4, 6, 3]} intensity={1.4} color="#cdd8ff" />
       <Main cote="gauche" etat={etat} texture={gauche} />
       <Main cote="droite" etat={etat} texture={droite} />
       <Kader etat={etat} gauche={gauche} onPret={onPret} onFin={onFin} />
@@ -348,7 +361,7 @@ export default function Ouverture3D() {
       <button
         type="button"
         onClick={() => window.__passerIntro?.()}
-        className="absolute bottom-5 right-5 min-h-11 rounded-full border border-black/15 bg-white/70 px-5 text-sm font-medium text-[#1b2433] backdrop-blur transition-[transform,background-color] duration-150 ease-out hover:bg-white/90 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2433]"
+        className="absolute bottom-5 right-5 min-h-11 rounded-full border border-white/20 bg-black/40 px-5 text-sm font-medium text-accent backdrop-blur transition-[transform,background-color] duration-150 ease-out hover:bg-black/60 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {t.ouverture.passer}
       </button>

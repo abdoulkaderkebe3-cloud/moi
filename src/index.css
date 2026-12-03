@@ -357,10 +357,12 @@ body {
   width: 100%;
 }
 
-/* Ciel de l'ouverture 3D (Ouverture3D.jsx). Le dégradé sert tant que
-   l'image n'est pas arrivée ; un léger recul donne l'impression de dériver. */
+/* Ciel de nuit de l'ouverture 3D (Ouverture3D.jsx), pour rester dans le noir
+   du site. Le dégradé sert tant que l'image n'est pas arrivée ; un léger
+   recul donne l'impression de dériver. Cadré à 35 % : centré, la lune
+   sortait à gauche sur téléphone. */
 .ouverture-ciel {
-  background: url("/intro/ciel.webp") center / cover no-repeat, linear-gradient(#b9cfe8, #e8eef6 65%, #f3e8ee);
+  background: url("/intro/ciel-nuit.webp") 35% center / cover no-repeat, linear-gradient(#0a0e1a, #151b2c 65%, #221d22);
   animation: ouverture-ciel 14s ease-out both;
 }
 @keyframes ouverture-ciel { from { scale: 1.08; } }
