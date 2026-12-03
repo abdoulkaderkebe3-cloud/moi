@@ -140,16 +140,16 @@ function Main({ cote, etat, texture }) {
 function Portable() {
   return (
     <group>
-      <RoundedBox args={[0.32, 0.014, 0.22]} radius={0.006} smoothness={2}>
+      <RoundedBox args={[0.36, 0.014, 0.24]} radius={0.006} smoothness={2}>
         <meshStandardMaterial color="#d6d8dc" metalness={0.6} roughness={0.35} />
       </RoundedBox>
       {/* Charnière côté caméra : Kader voit l'écran, nous le dos du capot. */}
-      <group position={[0, 0.007, 0.11]} rotation={[0.26, 0, 0]}>
-        <RoundedBox args={[0.32, 0.21, 0.008]} radius={0.006} smoothness={2} position={[0, 0.105, 0]}>
+      <group position={[0, 0.007, 0.12]} rotation={[0.26, 0, 0]}>
+        <RoundedBox args={[0.36, 0.22, 0.008]} radius={0.006} smoothness={2} position={[0, 0.11, 0]}>
           <meshStandardMaterial color="#d6d8dc" metalness={0.6} roughness={0.35} />
         </RoundedBox>
-        <mesh position={[0, 0.105, -0.0045]} rotation={[0, Math.PI, 0]}>
-          <planeGeometry args={[0.29, 0.18]} />
+        <mesh position={[0, 0.11, -0.0045]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.33, 0.19]} />
           <meshBasicMaterial color="#9fb6d6" toneMapped={false} />
         </mesh>
       </group>
@@ -237,7 +237,11 @@ function Kader({ etat, gauche, onPret, onFin }) {
   return (
     <group ref={groupe}>
       <primitive object={scene} />
-      <group ref={portable} position={[0, HANCHES_ASSIS + 0.1, 0.32]} rotation={[0.08, 0, 0]}>
+      {/* Placé sous les doigts du clip « Typing », mesurés en pleine frappe :
+          bouts des doigts entre z = 0,55 et 0,66, jamais sous y = 0,68,
+          centre des mains vers x = -0,03. Plus près du corps, les mains
+          passaient à travers l'écran. */}
+      <group ref={portable} position={[-0.03, 0.67, 0.58]} rotation={[0.04, 0, 0]}>
         <Portable />
       </group>
     </group>
